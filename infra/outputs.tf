@@ -8,3 +8,4 @@ output "database_secret_id" { value = aws_secretsmanager_secret.database_url.nam
 output "queue_prefix" { value = "${var.name}-" }
 output "sns_topic_arn_base" { value = "arn:aws:sns:${var.region}:${data.aws_caller_identity.current.account_id}:" }
 output "db_endpoint" { value = aws_db_instance.main.address }
+output "vpc_id" { value = aws_vpc.main.id }

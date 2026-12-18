@@ -25,6 +25,7 @@ describe('orders -> payments contract', () => {
           amountMinor: integer(1250),
           currency: like('EUR'),
           cardLast4: like('4242'),
+          capturedAt: like('2026-12-18T10:00:00.000Z'),
         }),
       )
       .executeTest(async (server) => {
