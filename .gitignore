@@ -13,3 +13,5 @@ infra/*.tfstate*
 infra/.terraform.lock.hcl.bak
 *.kubeconfig
 kubeconfig*
+!proof/**/playwright-report/
+!proof/**/playwright-report/**

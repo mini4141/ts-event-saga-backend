@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="9" failures="0" errors="0" time="7.91">
+  <testsuite name="saga state machine" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:51:47" time="1.236" tests="3">
+    <testcase classname="saga state machine runs the happy path PENDING -&gt; FUNDS_RESERVED -&gt; CONFIRMED" name="saga state machine runs the happy path PENDING -&gt; FUNDS_RESERVED -&gt; CONFIRMED" time="0.043">
+    </testcase>
+    <testcase classname="saga state machine compensates a declined capture: release the hold, then cancel" name="saga state machine compensates a declined capture: release the hold, then cancel" time="0.019">
+    </testcase>
+    <testcase classname="saga state machine ignores a late or duplicate reply" name="saga state machine ignores a late or duplicate reply" time="0.006">
+    </testcase>
+  </testsuite>
+  <testsuite name="OutboxRelay" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:51:47" time="2.586" tests="2">
+    <testcase classname="OutboxRelay publishes unsent rows once and marks them sent" name="OutboxRelay publishes unsent rows once and marks them sent" time="0.024">
+    </testcase>
+    <testcase classname="OutboxRelay keeps SQS flowing while Kafka is down and retries Kafka later" name="OutboxRelay keeps SQS flowing while Kafka is down and retries Kafka later" time="0.018">
+    </testcase>
+  </testsuite>
+  <testsuite name="JwtAuthGuard" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:51:47" time="5.038" tests="2">
+    <testcase classname="JwtAuthGuard lets a token with the required role through" name="JwtAuthGuard lets a token with the required role through" time="0.244">
+    </testcase>
+    <testcase classname="JwtAuthGuard rejects a token without payments:write with 403" name="JwtAuthGuard rejects a token without payments:write with 403" time="0.344">
+    </testcase>
+  </testsuite>
+  <testsuite name="ledger postings" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:51:47" time="5.194" tests="2">
+    <testcase classname="ledger postings debits and credits different accounts for every handled event" name="ledger postings debits and credits different accounts for every handled event" time="0.022">
+    </testcase>
+    <testcase classname="ledger postings accepts a FundsReserved event that matches the published JSON schema" name="ledger postings accepts a FundsReserved event that matches the published JSON schema" time="0.305">
+    </testcase>
+  </testsuite>
+</testsuites>

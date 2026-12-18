@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="3" failures="0" errors="0" time="72.379">
+  <testsuite name="ledger service (PostgreSQL + Kafka + Redis)" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:52:20" time="30.012" tests="1">
+    <testcase classname="ledger service (PostgreSQL + Kafka + Redis) posts one balanced pair for an event delivered twice" name="ledger service (PostgreSQL + Kafka + Redis) posts one balanced pair for an event delivered twice" time="0.665">
+    </testcase>
+  </testsuite>
+  <testsuite name="orders service (PostgreSQL + LocalStack)" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:52:50" time="19.551" tests="1">
+    <testcase classname="orders service (PostgreSQL + LocalStack) writes the order and its outbox rows in one transaction, and the relay sends ReserveFunds to SQS" name="orders service (PostgreSQL + LocalStack) writes the order and its outbox rows in one transaction, and the relay sends ReserveFunds to SQS" time="1.054">
+    </testcase>
+  </testsuite>
+  <testsuite name="payments service (PostgreSQL + LocalStack)" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:53:10" time="22.073" tests="1">
+    <testcase classname="payments service (PostgreSQL + LocalStack) holds funds for ReserveFunds and replies FundsReserved over SQS" name="payments service (PostgreSQL + LocalStack) holds funds for ReserveFunds and replies FundsReserved over SQS" time="0.974">
+    </testcase>
+  </testsuite>
+</testsuites>

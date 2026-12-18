@@ -1,0 +1,24 @@
+Running one project: pact-provider
+Verifying a pact between orders and ledger
+  a request for the ledger lines of an order (2ms loading, 60ms verification)
+     Given ledger lines exist for the order
+    returns a response which
+      has status code 200 (OK)
+      includes headers
+        "Content-Type" with value "application/json" (OK)
+      has a matching body (OK)
+PASS pact-provider services/ledger/test/pact/ledger.provider.pact.ts (6.97 s)
+Verifying a pact between orders and payments
+  a request for the hold of an order (2ms loading, 41ms verification)
+     Given a hold exists for the order
+    returns a response which
+      has status code 200 (OK)
+      includes headers
+        "Content-Type" with value "application/json" (OK)
+      has a matching body (OK)
+PASS pact-provider services/payments/test/pact/payments.provider.pact.ts
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        10.474 s
+Ran all test suites.

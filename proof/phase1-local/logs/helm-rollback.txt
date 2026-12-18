@@ -1,0 +1,44 @@
+== kind cluster
+== NGINX ingress controller (ingress-nginx chart 4.15.1)
+Error: resource Deployment/ingress-nginx/ingress-nginx-controller not ready. status: InProgress, message: Available: 0/1
+context deadline exceeded
+== helm install saga (revision 1, image tag dev)
+STATUS: deployed
+REVISION: 1
+NAME                             READY  STATUS   AGE
+admin-5889b9476-hcthn            1/1    Running  2m12s
+analytics-sink-56cbbfc69c-kw7m7  1/1    Running  (96s
+card-mock-5c45948688-9d629       1/1    Running  2m12s
+clickhouse-c8bb495dd-dpwxt       1/1    Running  2m11s
+kafka-8554db4c7f-5vhpt           1/1    Running  2m12s
+keycloak-58748bb4f5-zs6pt        1/1    Running  2m12s
+ledger-6ddfb7d4d5-29ls4          1/1    Running  (106s
+localstack-bbf895fb5-5957m       1/1    Running  2m12s
+orders-7b4bcc4bc9-tgjbl          1/1    Running  (107s
+payments-785444c966-n6jwx        1/1    Running  (106s
+postgres-54b89bcbc5-2r28z        1/1    Running  2m12s
+redis-6bb768b57c-jvwb4           1/1    Running  2m12s
+== smoke test through the ingress
+timed out waiting for http://localhost:18580/auth/realms/saga/.well-known/openid-configuration
+order 65fb6702-85bf-405f-8be5-91f68d5f17fc via ingress -> CONFIRMED
+== helm upgrade to a broken image tag (revision 2): pods never become ready, --wait times out
+resource Deployment/default/card-mock not ready. status: InProgress, message: Pending termination: 1
+context deadline exceeded
+NAME                     READY  STATUS
+orders-7b4bcc4bc9-tgjbl  1/1    Running
+orders-7cb6659b4f-km5zm  0/1    ImagePullBackOff
+REVISION  STATUS    CHART
+1         deployed  saga-0.1.0
+2         failed    saga-0.1.0
+== helm rollback to revision 1
+Rollback was a success! Happy Helming!
+deployment "orders" successfully rolled out
+REVISION  STATUS      CHART       DESCRIPTION                                                                                                                
+1         superseded  saga-0.1.0  Install      complete                                                                                                      
+2         failed      saga-0.1.0  Upgrade      "saga"    failed:  resource  Deployment/default/orders  not  ready.  status:  InProgress,  message:  Pending  termination...
+3         deployed    saga-0.1.0  Rollback     to        1                                                                                                   
+after rollback, order 65fb6702-85bf-405f-8be5-91f68d5f17fc -> CONFIRMED
+kubectl get deploy orders image: ts-event-saga-backend/node:dev
+== delete the kind cluster
+Deleting cluster "ts-event-saga-backend" ...
+Deleted nodes: ["ts-event-saga-backend-control-plane"]

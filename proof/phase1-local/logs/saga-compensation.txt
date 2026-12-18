@@ -1,0 +1,27 @@
+== saga compensation drill @ 2026-12-18T04:56:10Z against http://<gateway>
+placed order e637d7c0-e746-4b7a-be95-5abe8c21b970 with card ...0002 (authorises, then the capture is declined)
+final order status: CANCELLED
+
+-- saga timeline (orders service)
+RESERVE_FUNDS  DONE      274 ms
+CAPTURE_FUNDS  FAILED    478 ms
+RELEASE_HOLD   DONE      411 ms
+CANCEL_ORDER   DONE        0 ms
+
+hold: RELEASED 2265 EUR on card ...0002
+ledger lines for the order:
+  customer:service-account-test-runner     debit   2265  credit      0
+  holds                                    debit      0  credit   2265
+  holds                                    debit   2265  credit      0
+  customer:service-account-test-runner     debit      0  credit   2265
+  net 0 (the reservation and its release cancel out)
+
+-- saga steps as recorded in ClickHouse (analytics sink)
+RESERVE_FUNDS  DONE      274 ms  2026-12-18 04:56:10.783
+CAPTURE_FUNDS  FAILED    478 ms  2026-12-18 04:56:11.263
+CANCEL_ORDER   DONE        0 ms  2026-12-18 04:56:11.675
+RELEASE_HOLD   DONE      411 ms  2026-12-18 04:56:11.675
+
+-- ledger trial balance
+debits 1062888 credits 1062888 balanced=true lines=416
+PASS: declined capture compensated (hold released, order cancelled)

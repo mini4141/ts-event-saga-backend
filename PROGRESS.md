@@ -17,21 +17,21 @@ Cloud window: (start time written here when the first cloud resource is created)
 
 ## Requirement coverage (SPECS §2)
 
-- [ ] TypeScript and Node.js backend, NestJS
-- [ ] Distributed systems: idempotency, retries, failure handling
-- [ ] Message queues and brokers (SQS/SNS, Kafka)
-- [ ] Outbox and saga patterns
-- [ ] PostgreSQL schema, migrations, transactions, indexes
-- [ ] Unit, integration and contract tests
-- [ ] Git and CI/CD
+- [x] TypeScript and Node.js backend, NestJS
+- [x] Distributed systems: idempotency, retries, failure handling
+- [x] Message queues and brokers (SQS/SNS, Kafka)
+- [x] Outbox and saga patterns
+- [x] PostgreSQL schema, migrations, transactions, indexes
+- [x] Unit, integration and contract tests
+- [x] Git and CI/CD
 - [ ] Docker and Kubernetes deploy, debug, roll back
-- [ ] OAuth2/OIDC, JWT, API gateway, roles
+- [x] OAuth2/OIDC, JWT, API gateway, roles
 - [ ] AWS (SQS/SNS, RDS, CloudWatch, EKS), Terraform
 - [ ] PostgreSQL, Redis, ClickHouse, Kubernetes for an AI-product style platform
-- [ ] Test automation frameworks and CI quality gates
-- [ ] Contract testing and event-driven testability
-- [ ] DORA-style delivery metrics
-- [ ] AI-assisted testing practice
+- [x] Test automation frameworks and CI quality gates
+- [x] Contract testing and event-driven testability
+- [x] DORA-style delivery metrics
+- [x] AI-assisted testing practice
 
 ## Phase 0: scaffold
 
@@ -39,9 +39,11 @@ Cloud window: (start time written here when the first cloud resource is created)
 
 ## Phase 1: local (SPECS §9)
 
-- [ ] `tests/`: Jest, Pact, Playwright reports
-- [ ] `logs/`: saga-happy, saga-compensation, kafka-outage-drill, authz-check, pact-verify, explain-orders, dora.md, helm-rollback
-- [ ] `screenshots/01-admin-orders.png`, `02-saga-timeline.png`, `03-saga-analytics.png`, `04-keycloak-login.png`, `05-ci.png`
+- [x] `tests/`: Jest, Pact, Playwright reports
+- [x] `logs/`: saga-happy, saga-compensation, kafka-outage-drill, authz-check, pact-verify, explain-orders, dora.md, helm-rollback
+- [x] `screenshots/01-admin-orders.png`, `02-saga-timeline.png`, `03-saga-analytics.png`, `04-keycloak-login.png`, `05-ci.png`
+
+Phase 1 gate: `scripts/test-all.sh` green (proof/phase1-local/logs/test-all.txt), CI green on main, proof index complete.
 
 ## Phase 2: cloud (SPECS §10)
 

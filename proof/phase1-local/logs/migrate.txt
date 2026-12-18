@@ -1,0 +1,28 @@
+--- orders: prisma migrate status
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "saga", schema "orders" at "postgres:5432"
+1 migration found in prisma/migrations
+Database schema is up to date!
+--- orders: tables
+_prisma_migrations
+orders
+outbox
+saga
+--- payments: prisma migrate status
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "saga", schema "payments" at "postgres:5432"
+1 migration found in prisma/migrations
+Database schema is up to date!
+--- payments: tables
+_prisma_migrations
+holds
+outbox
+--- ledger: prisma migrate status
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "saga", schema "ledger" at "postgres:5432"
+1 migration found in prisma/migrations
+Database schema is up to date!
+--- ledger: tables
+_prisma_migrations
+ledger_lines
+outbox

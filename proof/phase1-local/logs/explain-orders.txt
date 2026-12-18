@@ -1,0 +1,59 @@
+-- orders: the admin page's list query and the relay's unsent-outbox query.
+-- Planner settings: enable_seqscan=off so the plans show which index each query uses on this small demo table.
+
+> SELECT id, status, created_at FROM orders.orders WHERE status = 'PENDING' ORDER BY created_at DESC LIMIT 50
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Limit (actual rows=0 loops=1)
+   ->  Index Scan Backward using orders_status_created_at_idx on orders (actual rows=0 loops=1)
+         Index Cond: (status = 'PENDING'::text)
+ Planning Time: 11.246 ms
+ Execution Time: 0.201 ms
+(5 rows)
+
+
+> SELECT id, destination FROM orders.outbox WHERE sent_at IS NULL ORDER BY created_at, id LIMIT 50 FOR UPDATE SKIP LOCKED
+                                    QUERY PLAN                                    
+----------------------------------------------------------------------------------
+ Limit (actual rows=0 loops=1)
+   ->  LockRows (actual rows=0 loops=1)
+         ->  Index Scan using outbox_unsent_idx on outbox (actual rows=0 loops=1)
+               Filter: (sent_at IS NULL)
+ Planning Time: 2.458 ms
+ Execution Time: 0.095 ms
+(6 rows)
+
+
+> SELECT account, sum(debit_minor), sum(credit_minor) FROM ledger.ledger_lines WHERE order_id = (SELECT id FROM orders.orders LIMIT 1) GROUP BY account
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ GroupAggregate (actual rows=3 loops=1)
+   Group Key: ledger_lines.account
+   InitPlan 1 (returns $0)
+     ->  Limit (actual rows=1 loops=1)
+           ->  Index Only Scan using orders_pkey on orders (actual rows=1 loops=1)
+                 Heap Fetches: 1
+   ->  Sort (actual rows=4 loops=1)
+         Sort Key: ledger_lines.account
+         Sort Method: quicksort  Memory: 25kB
+         ->  Bitmap Heap Scan on ledger_lines (actual rows=4 loops=1)
+               Recheck Cond: (order_id = $0)
+               Heap Blocks: exact=1
+               ->  Bitmap Index Scan on ledger_lines_order_id_idx (actual rows=4 loops=1)
+                     Index Cond: (order_id = $0)
+ Planning Time: 4.031 ms
+ Execution Time: 1.979 ms
+(16 rows)
+
+
+-- table sizes
+ledger._prisma_migrations: 1 rows
+ledger.ledger_lines: 500 rows
+ledger.outbox: 250 rows
+orders._prisma_migrations: 1 rows
+orders.orders: 125 rows
+orders.outbox: 887 rows
+orders.saga: 381 rows
+payments._prisma_migrations: 1 rows
+payments.holds: 125 rows
+payments.outbox: 512 rows

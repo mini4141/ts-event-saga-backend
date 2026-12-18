@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="2" failures="0" errors="0" time="7.322">
+  <testsuite name="orders -&gt; payments contract" errors="0" failures="0" skipped="0" timestamp="2026-12-18T04:51:56" time="6.654" tests="2">
+    <testcase classname="orders -&gt; payments contract reads the hold of an order" name="orders -&gt; payments contract reads the hold of an order" time="0.055">
+    </testcase>
+    <testcase classname="orders -&gt; ledger contract reads the ledger lines of an order" name="orders -&gt; ledger contract reads the ledger lines of an order" time="0.016">
+    </testcase>
+  </testsuite>
+</testsuites>

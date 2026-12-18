@@ -1,0 +1,25 @@
+== Kafka outage drill @ 2026-12-18T04:56:16Z
+before: offsets orders=526 payments=214 ledger=208; ledger lines=416
+
+-- 1. stop the Kafka broker
+kafka: Exited (143) 1 second ago
+-- 2. place 20 orders while Kafka is down
+orders by status: CANCELLED=1 CONFIRMED=2 FUNDS_RESERVED=13 PENDING=7
+outbox rows waiting for Kafka (all services): 70
+relay backoff log lines (orders): 4
+sample: {"level":"warn","time":"2026-12-18T04:56:56.634Z","service":"orders","msg":"outbox publish failed, backing off","event":"outbox.publish_failed","attempt":4,"backoffMs":3200,"error":"kafka connect timed out after 4000 ms"
+
+-- 3. start Kafka again
+kafka: Up 17 seconds (healthy)
+outbox rows waiting after recovery: 0
+relay recovered log lines (orders): 1
+
+-- 4. exactly once
+orders.events: outbox rows written 100, messages added to the topic 100 -> OK
+payments.events: outbox rows written 40, messages added to the topic 40 -> OK
+ledger.events: outbox rows written 40, messages added to the topic 40 -> OK
+ledger lines: 496 (expected 2 per posting event: 496); events posted other than exactly twice: 0
+duplicate deliveries skipped by the ledger's Redis dedupe during the drill: 0
+trial balance: debits 1284878 credits 1284878 balanced=true
+orders not finished: 0
+PASS: no event lost, none duplicated, ledger balanced

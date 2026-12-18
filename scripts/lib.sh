@@ -3,7 +3,7 @@
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCAL="$ROOT/.local"
 mkdir -p "$LOCAL"
-export PRISMA_HIDE_UPDATE_MESSAGE=1 MSYS_NO_PATHCONV=1
+export PRISMA_HIDE_UPDATE_MESSAGE=1
 
 rand() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | head -c "${1:-24}"; }
 

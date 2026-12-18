@@ -21,8 +21,8 @@ async function bootstrap(): Promise<void> {
   );
   if (process.env.OPENAPI_OUT) {
     writeFileSync(process.env.OPENAPI_OUT, JSON.stringify(doc, null, 2) + '\n');
-    await app.close();
-    return;
+    // exit explicitly: the Redis client created with the module would keep the process alive
+    process.exit(0);
   }
   SwaggerModule.setup('api/orders/docs', app, doc);
   app.enableShutdownHooks();

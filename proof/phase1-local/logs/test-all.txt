@@ -1,0 +1,238 @@
+
+===== build + lint
+$ pnpm -r --workspace-concurrency=1 --filter './libs/**' --filter './services/**' run build
+$ eslint . && pnpm -r --filter './libs/**' --filter './services/**' --filter ./tools exec tsc --noEmit -p .
+
+===== jest unit
+Running one project: unit
+PASS unit services/orders/test/saga.spec.ts
+PASS unit libs/messaging/test/outbox-relay.spec.ts
+PASS unit libs/auth/test/guard.spec.ts (5.038 s)
+PASS unit services/ledger/test/posting.spec.ts (5.194 s)
+
+Test Suites: 4 passed, 4 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        7.921 s, estimated 9 s
+Ran all test suites.
+
+===== pact consumer
+Running one project: pact-consumer
+PASS pact-consumer services/orders/test/pact/downstream.consumer.pact.ts (6.654 s)
+  orders -> payments contract
+    √ reads the hold of an order (55 ms)
+  orders -> ledger contract
+    √ reads the ledger lines of an order (16 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        7.327 s, estimated 11 s
+Ran all test suites.
+
+===== pact provider
+Running one project: pact-provider
+(node:9728) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Verifying a pact between [1morders[0m and [1mledger[0m
+
+  a request for the ledger lines of an order (2ms loading, 78ms verification)
+     Given ledger lines exist for the order
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+
+PASS pact-provider services/ledger/test/pact/ledger.provider.pact.ts (6.852 s)
+Failed to initialise global tracing subscriber - a global default trace dispatcher has already been set
+
+Verifying a pact between [1morders[0m and [1mpayments[0m
+
+  a request for the hold of an order (1ms loading, 31ms verification)
+     Given a hold exists for the order
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json[0m" ([32mOK[0m)
+      has a matching body ([32mOK[0m)
+
+
+PASS pact-provider services/payments/test/pact/payments.provider.pact.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        10.307 s, estimated 12 s
+Ran all test suites.
+
+===== testcontainers
+Running one project: integration
+(node:3900) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:3900) TimeoutNegativeWarning: -<account>6 is a negative number.
+Timeout duration was set to 1.
+{"level":"info","time":"2026-12-18T04:52:44.683Z","service":"ledger","msg":"ledger posted","event":"ledger.posted","orderId":"fd32d70c-4101-4171-b809-5d194c69b8b0","type":"FundsReserved","amountMinor":700}
+{"level":"info","time":"2026-12-18T04:52:44.688Z","service":"test","msg":"duplicate event skipped","event":"consumer.duplicate","consumer":"ledger","eventId":"02678ca7-2ebb-4f5e-b7c5-4db1fbebf998","type":"FundsReserved"}
+PASS integration services/ledger/test/ledger.int-spec.ts (30.012 s)
+{"level":"info","time":"2026-12-18T04:53:08.944Z","service":"orders","msg":"order placed","event":"order.placed","orderId":"2ecb2a8b-e1bb-41a1-9af2-931f9de48f60","amountMinor":1250}
+PASS integration services/orders/test/orders.int-spec.ts (19.551 s)
+{"level":"info","time":"2026-12-18T04:53:30.956Z","service":"payments","msg":"reserve handled","event":"payments.reserve","orderId":"c923bc14-a61f-4e2b-9f7f-5bafba419f1c","status":"HELD"}
+PASS integration services/payments/test/payments.int-spec.ts (22.073 s)
+
+Test Suites: 3 passed, 3 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        72.387 s, estimated 84 s
+Ran all test suites.
+
+===== compose stack
+ Container ts-event-saga-backend-localstack-1 Running 
+ Container ts-event-saga-backend-clickhouse-1 Running 
+ Container ts-event-saga-backend-card-mock-1 Running 
+ Container ts-event-saga-backend-postgres-1 Running 
+ Container ts-event-saga-backend-redis-1 Running 
+ Container ts-event-saga-backend-kafka-1 Running 
+ Container ts-event-saga-backend-keycloak-1 Running 
+ Container ts-event-saga-backend-orders-1 Running 
+ Container ts-event-saga-backend-gateway-1 Running 
+ Container ts-event-saga-backend-payments-1 Running 
+ Container ts-event-saga-backend-ledger-1 Running 
+ Container ts-event-saga-backend-analytics-sink-1 Running 
+ Container ts-event-saga-backend-clickhouse-1 Waiting 
+ Container ts-event-saga-backend-localstack-1 Waiting 
+ Container ts-event-saga-backend-card-mock-1 Waiting 
+ Container ts-event-saga-backend-kafka-1 Waiting 
+ Container ts-event-saga-backend-postgres-1 Waiting 
+ Container ts-event-saga-backend-redis-1 Waiting 
+ Container ts-event-saga-backend-keycloak-1 Waiting 
+ Container ts-event-saga-backend-clickhouse-1 Healthy 
+ Container ts-event-saga-backend-kafka-1 Healthy 
+ Container ts-event-saga-backend-localstack-1 Healthy 
+ Container ts-event-saga-backend-keycloak-1 Healthy 
+ Container ts-event-saga-backend-redis-1 Healthy 
+ Container ts-event-saga-backend-postgres-1 Healthy 
+ Container ts-event-saga-backend-orders-1 Waiting 
+ Container ts-event-saga-backend-ledger-1 Waiting 
+ Container ts-event-saga-backend-card-mock-1 Healthy 
+ Container ts-event-saga-backend-payments-1 Waiting 
+ Container ts-event-saga-backend-payments-1 Healthy 
+ Container ts-event-saga-backend-ledger-1 Healthy 
+ Container ts-event-saga-backend-orders-1 Healthy 
+ Container ts-event-saga-backend-analytics-sink-1 Waiting 
+ Container ts-event-saga-backend-analytics-sink-1 Healthy 
+ Container ts-event-saga-backend-gateway-1 Waiting 
+ Container ts-event-saga-backend-ledger-1 Waiting 
+ Container ts-event-saga-backend-analytics-sink-1 Waiting 
+ Container ts-event-saga-backend-localstack-1 Waiting 
+ Container ts-event-saga-backend-orders-1 Waiting 
+ Container ts-event-saga-backend-payments-1 Waiting 
+ Container ts-event-saga-backend-clickhouse-1 Waiting 
+ Container ts-event-saga-backend-card-mock-1 Waiting 
+ Container ts-event-saga-backend-postgres-1 Waiting 
+ Container ts-event-saga-backend-redis-1 Waiting 
+ Container ts-event-saga-backend-kafka-1 Waiting 
+ Container ts-event-saga-backend-keycloak-1 Waiting 
+ Container ts-event-saga-backend-ledger-1 Healthy 
+ Container ts-event-saga-backend-postgres-1 Healthy 
+ Container ts-event-saga-backend-keycloak-1 Healthy 
+ Container ts-event-saga-backend-payments-1 Healthy 
+ Container ts-event-saga-backend-kafka-1 Healthy 
+ Container ts-event-saga-backend-redis-1 Healthy 
+ Container ts-event-saga-backend-clickhouse-1 Healthy 
+ Container ts-event-saga-backend-analytics-sink-1 Healthy 
+ Container ts-event-saga-backend-gateway-1 Healthy 
+ Container ts-event-saga-backend-card-mock-1 Healthy 
+ Container ts-event-saga-backend-orders-1 Healthy 
+ Container ts-event-saga-backend-localstack-1 Healthy 
+admin page: http://localhost:18480  (user demo, password in .env DEMO_PASSWORD)
+
+===== playwright
+
+Running 3 tests using 1 worker
+
+  ok 1 admin.e2e.ts:4:1 › log in through Keycloak, place orders and see them CONFIRMED (3.5s)
+  ok 2 api.e2e.ts:4:1 › a declined capture compensates: hold released, order CANCELLED (2.4s)
+  ok 3 api.e2e.ts:20:1 › payments rejects a token without payments:write with 403 (159ms)
+
+  3 passed (8.9s)
+
+===== drill: saga happy
+== saga happy path @ 2026-12-18T04:53:56Z
+26b466f4-3226-4ec8-be27-103cbe8f1802   2121 EUR  CONFIRMED  RESERVE_FUNDS=174ms CAPTURE_FUNDS=236ms CONFIRM_ORDER=0ms
+4519d007-0ee6-4d95-aac0-4f29ff92b8aa   8406 EUR  CONFIRMED  RESERVE_FUNDS=393ms CAPTURE_FUNDS=444ms CONFIRM_ORDER=0ms
+86d078e3-276b-44ae-a941-e87ca54f575e   4542 EUR  CONFIRMED  RESERVE_FUNDS=486ms CAPTURE_FUNDS=433ms CONFIRM_ORDER=0ms
+c689b4c4-2a3a-43cf-8ee7-2ec2cc7d0d0f   5335 EUR  CONFIRMED  RESERVE_FUNDS=266ms CAPTURE_FUNDS=271ms CONFIRM_ORDER=0ms
+24fa181a-1e59-4e5a-a3fc-6ea55f2b4a90   8190 EUR  CONFIRMED  RESERVE_FUNDS=317ms CAPTURE_FUNDS=258ms CONFIRM_ORDER=0ms
+28e63790-ea98-48eb-bde7-d95bc5c3e605   5710 EUR  CONFIRMED  RESERVE_FUNDS=414ms CAPTURE_FUNDS=260ms CONFIRM_ORDER=0ms
+df95c90f-266c-4bfb-a0db-19047d2cc717   5800 EUR  CONFIRMED  RESERVE_FUNDS=307ms CAPTURE_FUNDS=230ms CONFIRM_ORDER=0ms
+a191c79a-c3cd-401a-91a9-12118b14ba8f   2872 EUR  CONFIRMED  RESERVE_FUNDS=223ms CAPTURE_FUNDS=196ms CONFIRM_ORDER=0ms
+ad8d1b44-1c65-4e24-a0e2-b5d508c487fa   7247 EUR  CONFIRMED  RESERVE_FUNDS=268ms CAPTURE_FUNDS=241ms CONFIRM_ORDER=0ms
+b0dab065-b0a6-4bc4-8ed5-2217bd1f4260   3088 EUR  CONFIRMED  RESERVE_FUNDS=165ms CAPTURE_FUNDS=235ms CONFIRM_ORDER=0ms
+
+ledger: debits 709508 credits 709508 balanced=true lines=288
+PASS: 10 of 10 orders CONFIRMED
+
+===== drill: compensation
+== saga compensation drill @ 2026-12-18T04:54:12Z against http://<gateway>
+placed order 53729e76-746f-45fe-8cf6-27440a1872ce with card ...0002 (authorises, then the capture is declined)
+final order status: CANCELLED
+
+-- saga timeline (orders service)
+RESERVE_FUNDS  DONE      314 ms
+CAPTURE_FUNDS  FAILED    433 ms
+RELEASE_HOLD   DONE      426 ms
+CANCEL_ORDER   DONE        0 ms
+
+hold: RELEASED 5113 EUR on card ...0002
+ledger lines for the order:
+  customer:service-account-test-runner     debit   5113  credit      0
+  holds                                    debit      0  credit   5113
+  holds                                    debit   5113  credit      0
+  customer:service-account-test-runner     debit      0  credit   5113
+  net 0 (the reservation and its release cancel out)
+
+-- saga steps as recorded in ClickHouse (analytics sink)
+RESERVE_FUNDS  DONE      314 ms  2026-12-18 04:54:13.387
+CAPTURE_FUNDS  FAILED    433 ms  2026-12-18 04:54:13.836
+CANCEL_ORDER   DONE        0 ms  2026-12-18 04:54:14.253
+RELEASE_HOLD   DONE      426 ms  2026-12-18 04:54:14.253
+
+-- ledger trial balance
+debits 719734 credits 719734 balanced=true lines=292
+PASS: declined capture compensated (hold released, order cancelled)
+
+===== drill: kafka outage
+== Kafka outage drill @ 2026-12-18T04:54:19Z
+before: offsets orders=370 payments=151 ledger=146; ledger lines=292
+
+-- 1. stop the Kafka broker
+ Container ts-event-saga-backend-kafka-1 Stopping 
+ Container ts-event-saga-backend-kafka-1 Stopped 
+kafka: Exited (143) 1 second ago
+-- 2. place 20 orders while Kafka is down
+orders by status: FUNDS_RESERVED=13 CANCELLED=1 CONFIRMED=4 PENDING=6
+outbox rows waiting for Kafka (all services): 78
+relay backoff log lines (orders): 4
+sample: {"level":"warn","time":"2026-12-18T04:54:58.863Z","service":"orders","msg":"outbox publish failed, backing off","event":"outbox.publish_failed","attempt":4,"backoffMs":3200,"error":"kafka connect timed out after 4000 ms"
+
+-- 3. start Kafka again
+ Container ts-event-saga-backend-kafka-1 Starting 
+ Container ts-event-saga-backend-kafka-1 Started 
+kafka: Up 17 seconds (healthy)
+outbox rows waiting after recovery: 0
+relay recovered log lines (orders): 1
+
+-- 4. exactly once
+orders.events: outbox rows written 100, messages added to the topic 100 -> OK
+payments.events: outbox rows written 40, messages added to the topic 40 -> OK
+ledger.events: outbox rows written 40, messages added to the topic 40 -> OK
+ledger lines: 372 (expected 2 per posting event: 372); events posted other than exactly twice: 0
+duplicate deliveries skipped by the ledger's Redis dedupe during the drill: 0
+trial balance: debits 929410 credits 929410 balanced=true
+orders not finished: 0
+PASS: no event lost, none duplicated, ledger balanced
+
+ALL LAYERS GREEN

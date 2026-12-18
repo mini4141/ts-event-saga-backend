@@ -1,0 +1,49 @@
+# CI run https://github.com/mini4141/ts-event-saga-backend/actions/runs/50226321428 on branch demo/broken-contract
+# jobs:
+#   Lint, build, Jest unit, Pact contracts, Testcontainers: failure
+#   Compose stack, Playwright (admin page + API), saga drills: skipped
+#   Docker image, Helm lint, Terraform validate, shell syntax: skipped
+
+Verifying a pact between orders and ledger
+
+  a request for the ledger lines of an order (0s loading, 37ms verification)
+     Given ledger lines exist for the order
+    returns a response which
+      has status code 200 (OK)
+      includes headers
+        "Content-Type" with value "application/json" (OK)
+      has a matching body (OK)
+
+
+PASS pact-provider services/ledger/test/pact/ledger.provider.pact.ts
+Failed to initialise global tracing subscriber - a global default trace dispatcher has already been set
+
+Verifying a pact between orders and payments
+
+  a request for the hold of an order (0s loading, 14ms verification)
+     Given a hold exists for the order
+    returns a response which
+      has status code 200 (OK)
+      includes headers
+        "Content-Type" with value "application/json" (OK)
+      has a matching body (FAILED)
+
+
+Failures:
+
+1) Verifying a pact between orders and payments Given a hold exists for the order - a request for the hold of an order
+    1.1) has a matching body
+           $ -> Actual map is missing the following keys: capturedAt
+    {
+  "amountMinor": 1250,
+    -  "capturedAt": "2026-12-18T10:00:00.000Z",
+      "cardLast4": "4242",
+  "currency": "EUR",
+  "orderId": "0f8b1e7a-8b7c-4a43-9f61-2f9b3a7d6c11",
+  "status": "HELD"
+}
+
+
+
+# fix: https://github.com/mini4141/ts-event-saga-backend/actions/runs/50226613068 -> success (all three jobs)
+# incident issue #1 opened 04:40Z, closed after the green run

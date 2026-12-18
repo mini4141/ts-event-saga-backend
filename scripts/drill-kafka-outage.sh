@@ -7,7 +7,7 @@ source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 ensure_env
 BASE_URL="http://localhost:$GATEWAY_PORT"
-DC="docker compose"
+DC="env MSYS_NO_PATHCONV=1 docker compose"
 offsets() { # topic -> sum of end offsets
   $DC exec -T kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic "$1" 2>/dev/null | awk -F: '{s+=$3} END {print s+0}'
 }
