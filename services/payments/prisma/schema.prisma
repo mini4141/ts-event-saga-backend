@@ -1,0 +1,37 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Hold {
+  id          String   @id @db.Uuid
+  orderId     String   @unique @map("order_id") @db.Uuid
+  userId      String   @map("user_id")
+  cardLast4   String   @map("card_last4") @db.Char(4)
+  amountMinor Int      @map("amount_minor")
+  currency    String   @db.Char(3)
+  status      String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("holds")
+}
+
+model Outbox {
+  id          String    @id @db.Uuid
+  aggregateId String    @map("aggregate_id")
+  type        String
+  destination String
+  payload     Json
+  attempts    Int       @default(0)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt      DateTime? @map("sent_at") @db.Timestamptz(3)
+
+  @@map("outbox")
+}

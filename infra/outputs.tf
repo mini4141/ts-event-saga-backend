@@ -1,0 +1,10 @@
+output "cluster_name" { value = aws_eks_cluster.main.name }
+output "ecr_repository" { value = aws_ecr_repository.node.repository_url }
+output "ecr_registry" { value = split("/", aws_ecr_repository.node.repository_url)[0] }
+output "app_role_arn" { value = aws_iam_role.app.arn }
+output "fluent_bit_role_arn" { value = aws_iam_role.fluent_bit.arn }
+output "log_group" { value = aws_cloudwatch_log_group.containers.name }
+output "database_secret_id" { value = aws_secretsmanager_secret.database_url.name }
+output "queue_prefix" { value = "${var.name}-" }
+output "sns_topic_arn_base" { value = "arn:aws:sns:${var.region}:${data.aws_caller_identity.current.account_id}:" }
+output "db_endpoint" { value = aws_db_instance.main.address }

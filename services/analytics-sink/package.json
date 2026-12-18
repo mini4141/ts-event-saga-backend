@@ -1,0 +1,12 @@
+{
+  "name": "@saga/analytics-sink",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": { "build": "tsc -p .", "start": "node dist/main.js" },
+  "dependencies": {
+    "@clickhouse/client": "^1.26.0",
+    "@saga/auth": "workspace:*",
+    "@saga/messaging": "workspace:*"
+  }
+}

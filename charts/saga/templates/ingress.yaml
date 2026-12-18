@@ -1,0 +1,19 @@
+# The NGINX ingress is the API gateway: /api/<service> goes to that service, /auth to Keycloak, / to the admin page.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: saga
+  labels: {{- include "saga.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - http:
+        paths:
+          - { path: /api/orders, pathType: Prefix, backend: { service: { name: orders, port: { number: 3000 } } } }
+          - { path: /api/payments, pathType: Prefix, backend: { service: { name: payments, port: { number: 3000 } } } }
+          - { path: /api/ledger, pathType: Prefix, backend: { service: { name: ledger, port: { number: 3000 } } } }
+          - { path: /api/analytics, pathType: Prefix, backend: { service: { name: analytics-sink, port: { number: 3004 } } } }
+          - { path: /auth, pathType: Prefix, backend: { service: { name: keycloak, port: { number: 8080 } } } }
+          - { path: /, pathType: Prefix, backend: { service: { name: admin, port: { number: 80 } } } }

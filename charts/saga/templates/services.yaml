@@ -1,0 +1,107 @@
+{{- /* The TypeScript services: one Deployment and one Service each, same image, different working directory. */ -}}
+{{- $root := . -}}
+{{- $apps := list
+  (dict "name" "orders" "port" 3000 "db" true)
+  (dict "name" "payments" "port" 3000 "db" true)
+  (dict "name" "ledger" "port" 3000 "db" true)
+  (dict "name" "analytics-sink" "port" 3004 "db" false)
+  (dict "name" "card-mock" "port" 3005 "db" false) -}}
+{{- range $apps }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .name }}
+  labels: {{- include "saga.labels" $root | nindent 4 }}
+    app: {{ .name }}
+spec:
+  replicas: {{ $root.Values.replicas }}
+  selector: { matchLabels: { app: {{ .name }} } }
+  template:
+    metadata:
+      labels: { app: {{ .name }} }
+    spec:
+      serviceAccountName: saga
+      containers:
+        - name: {{ .name }}
+          image: {{ include "saga.image" $root }}
+          imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+          workingDir: /app/services/{{ .name }}
+          command: ["node", "dist/main.js"]
+          ports: [{ containerPort: {{ .port }} }]
+          env:
+            - { name: PORT, value: {{ .port | quote }} }
+            {{- if ne .name "card-mock" }}
+            {{- include "saga.commonEnv" $root | nindent 12 }}
+            {{- end }}
+            {{- if .db }}
+            {{- if $root.Values.inCluster.postgres }}
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: saga-secrets, key: POSTGRES_PASSWORD } }
+            {{- end }}
+            {{- include "saga.dbEnv" (dict "ctx" $root "schema" .name) | nindent 12 }}
+            {{- end }}
+            {{- if eq .name "orders" }}
+            - { name: KEYCLOAK_CLIENT_ID, value: orders-svc }
+            - name: KEYCLOAK_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: saga-secrets, key: ORDERS_SVC_SECRET } }
+            - { name: PAYMENTS_URL, value: "http://payments:3000" }
+            - { name: LEDGER_URL, value: "http://ledger:3000" }
+            {{- end }}
+            {{- if eq .name "payments" }}
+            - { name: CARD_NETWORK_URL, value: "http://card-mock:3005" }
+            {{- end }}
+            {{- if eq .name "analytics-sink" }}
+            - { name: CLICKHOUSE_URL, value: "http://clickhouse:8123" }
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom: { secretKeyRef: { name: saga-secrets, key: CLICKHOUSE_PASSWORD } }
+            {{- end }}
+          readinessProbe:
+            httpGet: { path: /healthz, port: {{ .port }} }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: {{ .port }} }
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          resources: {{- toYaml $root.Values.resources.app | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}
+  labels: {{- include "saga.labels" $root | nindent 4 }}
+spec:
+  selector: { app: {{ .name }} }
+  ports: [{ port: {{ .port }}, targetPort: {{ .port }} }]
+{{- end }}
+---
+# Static admin page (files from apps/admin, put in a ConfigMap by the scripts).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin
+  labels: {{- include "saga.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: admin } }
+  template:
+    metadata:
+      labels: { app: admin }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.28-alpine
+          ports: [{ containerPort: 80 }]
+          volumeMounts: [{ name: html, mountPath: /usr/share/nginx/html }]
+          resources: {{- toYaml .Values.resources.small | nindent 12 }}
+      volumes:
+        - name: html
+          configMap: { name: {{ .Values.adminConfigMap }} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin
+spec:
+  selector: { app: admin }
+  ports: [{ port: 80, targetPort: 80 }]

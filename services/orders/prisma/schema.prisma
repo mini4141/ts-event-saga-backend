@@ -1,0 +1,51 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id          String     @id @db.Uuid
+  userId      String     @map("user_id")
+  amountMinor Int        @map("amount_minor")
+  currency    String     @db.Char(3)
+  cardLast4   String     @map("card_last4") @db.Char(4)
+  status      String
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  steps       SagaStep[]
+
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+/// One row per saga step: the timeline of an order.
+model SagaStep {
+  orderId   String   @map("order_id") @db.Uuid
+  step      String
+  status    String
+  startedAt DateTime @map("started_at") @db.Timestamptz(3)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  @@id([orderId, step])
+  @@map("saga")
+}
+
+model Outbox {
+  id          String    @id @db.Uuid
+  aggregateId String    @map("aggregate_id")
+  type        String
+  destination String
+  payload     Json
+  attempts    Int       @default(0)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt      DateTime? @map("sent_at") @db.Timestamptz(3)
+
+  @@map("outbox")
+}

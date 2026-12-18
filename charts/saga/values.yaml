@@ -1,0 +1,47 @@
+# Image with every TypeScript service (one per working directory).
+image:
+  repository: ts-event-saga-backend/node
+  tag: dev
+  pullPolicy: IfNotPresent
+
+# kind: PostgreSQL and LocalStack run as pods. EKS: RDS and real SQS/SNS (both false).
+inCluster:
+  postgres: true
+  localstack: true
+
+# Passed with --set by the scripts (never committed).
+secrets:
+  postgresPassword: ""
+  clickhousePassword: ""
+  keycloakAdminPassword: ""
+  ordersSvc: ""
+  testRunner: ""
+  readonly: ""
+  demoPassword: ""
+
+# Secrets Manager id holding the base database URL (EKS). Empty: the in-cluster PostgreSQL URL is used.
+databaseSecretId: ""
+
+aws:
+  region: ap-southeast-2
+  queuePrefix: ""
+  snsTopicArnBase: "arn:aws:sns:ap-southeast-2:000000000000:"
+
+# IAM role (IRSA) for the service account the services run as: SQS, SNS and Secrets Manager.
+serviceAccount:
+  roleArn: ""
+
+# Name of the ConfigMap with the admin page files (created by the scripts from apps/admin).
+adminConfigMap: admin-ui
+
+ingress:
+  className: nginx
+
+replicas: 1
+
+resources:
+  app: { requests: { cpu: 25m, memory: 96Mi }, limits: { memory: 256Mi } }
+  kafka: { requests: { cpu: 100m, memory: 640Mi }, limits: { memory: 900Mi } }
+  keycloak: { requests: { cpu: 100m, memory: 640Mi }, limits: { memory: 1Gi } }
+  clickhouse: { requests: { cpu: 50m, memory: 384Mi }, limits: { memory: 1Gi } }
+  small: { requests: { cpu: 25m, memory: 64Mi }, limits: { memory: 256Mi } }

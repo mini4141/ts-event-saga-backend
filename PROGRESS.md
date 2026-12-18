@@ -1,0 +1,57 @@
+# Progress
+
+## Baseline (operations guide, "Disk stays the same")
+
+Recorded 2026-12-18 before any build, on drive C:
+
+- Free space: **46.15 GB**
+- `docker system df`: images 3 (2.842 GB), containers 3, local volumes 10 (648.7 MB), build cache 0 B
+- Containers present: `roblox-trend-analytics-postgres-1`, `casebook-embeddings`, `casebook-vector-db` (not this project's; never touched)
+- Networks present: `bridge`, `host`, `none`, `kind`, `casebook_default`, `roblox-trend-analytics_default`
+- Volumes present: 10 (not this project's)
+- kind clusters: none
+- Caches: the pnpm store and Playwright browsers for this project live in the gitignored `.local/` folder, so the global pnpm store (`%LOCALAPPDATA%\pnpm\store`) does not grow.
+
+Cloud window: (start time written here when the first cloud resource is created)
+
+## Requirement coverage (SPECS §2)
+
+- [ ] TypeScript and Node.js backend, NestJS
+- [ ] Distributed systems: idempotency, retries, failure handling
+- [ ] Message queues and brokers (SQS/SNS, Kafka)
+- [ ] Outbox and saga patterns
+- [ ] PostgreSQL schema, migrations, transactions, indexes
+- [ ] Unit, integration and contract tests
+- [ ] Git and CI/CD
+- [ ] Docker and Kubernetes deploy, debug, roll back
+- [ ] OAuth2/OIDC, JWT, API gateway, roles
+- [ ] AWS (SQS/SNS, RDS, CloudWatch, EKS), Terraform
+- [ ] PostgreSQL, Redis, ClickHouse, Kubernetes for an AI-product style platform
+- [ ] Test automation frameworks and CI quality gates
+- [ ] Contract testing and event-driven testability
+- [ ] DORA-style delivery metrics
+- [ ] AI-assisted testing practice
+
+## Phase 0: scaffold
+
+- [x] Repo layout (SPECS §4), README, PROGRESS, DECISIONS, .gitignore, .gitattributes, .env.example, CI workflow
+
+## Phase 1: local (SPECS §9)
+
+- [ ] `tests/`: Jest, Pact, Playwright reports
+- [ ] `logs/`: saga-happy, saga-compensation, kafka-outage-drill, authz-check, pact-verify, explain-orders, dora.md, helm-rollback
+- [ ] `screenshots/01-admin-orders.png`, `02-saga-timeline.png`, `03-saga-analytics.png`, `04-keycloak-login.png`, `05-ci.png`
+
+## Phase 2: cloud (SPECS §10)
+
+- [ ] `screenshots/01-cloud-admin-orders.png`, `02-cloud-saga-analytics.png`
+- [ ] `logs/cloud-saga.txt`, `logs/cloudwatch-sample.txt`, `resources.txt`
+
+## Phase 3: destroy (SPECS §11)
+
+- [ ] `destroy.sh` uninstalls the releases, waits for the load balancer, empties ECR, `terraform destroy`
+- [ ] `verify-destroyed.sh`: no EKS cluster, RDS instance, SQS queue, SNS topic, ECR repo, load balancer or EBS volume for the project
+
+## Phase 4: write-up
+
+- [ ] `docs/PORTFOLIO.md`

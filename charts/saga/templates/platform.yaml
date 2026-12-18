@@ -1,0 +1,209 @@
+{{- /* Single-pod data and messaging services with ephemeral storage (emptyDir): nothing to leak at destroy. */ -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka
+  labels: {{- include "saga.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: kafka } }
+  template:
+    metadata:
+      labels: { app: kafka }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: kafka
+          image: apache/kafka:3.9.1
+          ports: [{ containerPort: 9092 }]
+          env:
+            - { name: KAFKA_NODE_ID, value: "1" }
+            - { name: KAFKA_PROCESS_ROLES, value: "broker,controller" }
+            - { name: KAFKA_LISTENERS, value: "PLAINTEXT://:9092,CONTROLLER://:9093" }
+            - { name: KAFKA_ADVERTISED_LISTENERS, value: "PLAINTEXT://kafka:9092" }
+            - { name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP, value: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT" }
+            - { name: KAFKA_CONTROLLER_LISTENER_NAMES, value: CONTROLLER }
+            - { name: KAFKA_CONTROLLER_QUORUM_VOTERS, value: "1@localhost:9093" }
+            - { name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR, value: "1" }
+            - { name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR, value: "1" }
+            - { name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR, value: "1" }
+            - { name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS, value: "0" }
+            - { name: KAFKA_AUTO_CREATE_TOPICS_ENABLE, value: "true" }
+            - { name: KAFKA_NUM_PARTITIONS, value: "3" }
+            - { name: KAFKA_HEAP_OPTS, value: "-Xmx512m -Xms256m" }
+          readinessProbe: { tcpSocket: { port: 9092 }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.resources.kafka | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: kafka }
+spec:
+  selector: { app: kafka }
+  ports: [{ port: 9092, targetPort: 9092 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels: {{- include "saga.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: redis } }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          ports: [{ containerPort: 6379 }]
+          readinessProbe: { exec: { command: ["redis-cli", "ping"] }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.resources.small | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: redis }
+spec:
+  selector: { app: redis }
+  ports: [{ port: 6379, targetPort: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clickhouse
+  labels: {{- include "saga.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: clickhouse } }
+  template:
+    metadata:
+      labels: { app: clickhouse }
+    spec:
+      containers:
+        - name: clickhouse
+          image: clickhouse/clickhouse-server:25.8
+          ports: [{ containerPort: 8123 }]
+          env:
+            - { name: CLICKHOUSE_USER, value: default }
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom: { secretKeyRef: { name: saga-secrets, key: CLICKHOUSE_PASSWORD } }
+            - { name: CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT, value: "1" }
+          readinessProbe: { httpGet: { path: /ping, port: 8123 }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.resources.clickhouse | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: clickhouse }
+spec:
+  selector: { app: clickhouse }
+  ports: [{ port: 8123, targetPort: 8123 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  labels: {{- include "saga.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata:
+      labels: { app: keycloak }
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.4
+          args: ["start-dev", "--import-realm"]
+          ports: [{ containerPort: 8080 }, { containerPort: 9000 }]
+          env:
+            - { name: KC_BOOTSTRAP_ADMIN_USERNAME, value: admin }
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: saga-secrets, key: KEYCLOAK_ADMIN_PASSWORD } }
+            - { name: KC_HTTP_RELATIVE_PATH, value: /auth }
+            - { name: KC_PROXY_HEADERS, value: xforwarded }
+            - { name: KC_HOSTNAME_STRICT, value: "false" }
+            - { name: KC_HEALTH_ENABLED, value: "true" }
+            - { name: JAVA_OPTS_KC_HEAP, value: "-Xms256m -Xmx512m" }
+          volumeMounts:
+            - { name: realm, mountPath: /opt/keycloak/data/import, readOnly: true }
+          readinessProbe: { httpGet: { path: /auth/health/ready, port: 9000 }, periodSeconds: 5, failureThreshold: 60 }
+          resources: {{- toYaml .Values.resources.keycloak | nindent 12 }}
+      volumes:
+        - name: realm
+          secret: { secretName: saga-secrets, items: [{ key: realm.json, path: realm.json }] }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: keycloak }
+spec:
+  selector: { app: keycloak }
+  ports: [{ port: 8080, targetPort: 8080 }]
+{{- if .Values.inCluster.postgres }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  labels: {{- include "saga.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16.10-alpine
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_USER, value: saga }
+            - { name: POSTGRES_DB, value: saga }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: saga-secrets, key: POSTGRES_PASSWORD } }
+          readinessProbe: { exec: { command: ["pg_isready", "-U", "saga"] }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.resources.small | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres }
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432, targetPort: 5432 }]
+{{- end }}
+{{- if .Values.inCluster.localstack }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: localstack
+  labels: {{- include "saga.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: localstack } }
+  template:
+    metadata:
+      labels: { app: localstack }
+    spec:
+      containers:
+        - name: localstack
+          image: localstack/localstack:4.9.2
+          ports: [{ containerPort: 4566 }]
+          env:
+            - { name: SERVICES, value: "sqs,sns" }
+            - { name: LOCALSTACK_HOST, value: "localstack:4566" }
+            - { name: SQS_ENDPOINT_STRATEGY, value: path }
+          readinessProbe: { httpGet: { path: /_localstack/health, port: 4566 }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.resources.small | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: localstack }
+spec:
+  selector: { app: localstack }
+  ports: [{ port: 4566, targetPort: 4566 }]
+{{- end }}

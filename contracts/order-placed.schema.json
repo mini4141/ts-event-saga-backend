@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OrderPlaced",
+  "type": "object",
+  "required": ["id", "type", "aggregateId", "occurredAt", "payload"],
+  "properties": {
+    "id": { "type": "string", "description": "event id, the consumers' dedupe key" },
+    "type": { "const": "OrderPlaced" },
+    "aggregateId": { "type": "string" },
+    "occurredAt": { "type": "string" },
+    "payload": {
+      "type": "object",
+      "required": ["orderId", "userId", "amountMinor", "currency", "cardLast4"],
+      "properties": { "orderId": { "type": "string" }, "userId": { "type": "string" }, "amountMinor": { "type": "integer", "minimum": 1 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }, "cardLast4": { "type": "string", "pattern": "^[0-9]{4}$" } }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PaymentDeclined",
+  "type": "object",
+  "required": ["id", "type", "aggregateId", "occurredAt", "payload"],
+  "properties": {
+    "id": { "type": "string", "description": "event id, the consumers' dedupe key" },
+    "type": { "const": "PaymentDeclined" },
+    "aggregateId": { "type": "string" },
+    "occurredAt": { "type": "string" },
+    "payload": {
+      "type": "object",
+      "required": ["orderId", "amountMinor", "stage"],
+      "properties": { "orderId": { "type": "string" }, "userId": { "type": "string" }, "amountMinor": { "type": "integer", "minimum": 1 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }, "stage": { "enum": ["reserve", "capture"] }, "reason": { "type": "string" } }
+    }
+  }
+}

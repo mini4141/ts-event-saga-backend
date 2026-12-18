@@ -1,0 +1,124 @@
+{
+  "consumer": {
+    "name": "orders"
+  },
+  "interactions": [
+    {
+      "description": "a request for the ledger lines of an order",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "ledger lines exist for the order",
+          "params": {
+            "orderId": "0f8b1e7a-8b7c-4a43-9f61-2f9b3a7d6c11"
+          }
+        }
+      ],
+      "request": {
+        "headers": {
+          "authorization": [
+            "Bearer consumer-test-token"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^Bearer .+$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/api/ledger/orders/0f8b1e7a-8b7c-4a43-9f61-2f9b3a7d6c11/lines"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "lines": [
+              {
+                "account": "holds",
+                "creditMinor": 1250,
+                "debitMinor": 0
+              }
+            ],
+            "orderId": "0f8b1e7a-8b7c-4a43-9f61-2f9b3a7d6c11"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.lines": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.lines[*].account": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lines[*].creditMinor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lines[*].debitMinor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.orderId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.4"
+    },
+    "pactRust": {
+      "ffi": "0.5.8",
+      "models": "1.3.16"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "ledger"
+  }
+}

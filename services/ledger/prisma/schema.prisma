@@ -1,0 +1,38 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Double-entry lines; every event posts one debit and one credit of the same amount.
+model LedgerLine {
+  id          String   @id @db.Uuid
+  eventId     String   @map("event_id") @db.Uuid
+  orderId     String   @map("order_id") @db.Uuid
+  account     String
+  debitMinor  Int      @default(0) @map("debit_minor")
+  creditMinor Int      @default(0) @map("credit_minor")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([eventId, account])
+  @@index([orderId])
+  @@map("ledger_lines")
+}
+
+model Outbox {
+  id          String    @id @db.Uuid
+  aggregateId String    @map("aggregate_id")
+  type        String
+  destination String
+  payload     Json
+  attempts    Int       @default(0)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt      DateTime? @map("sent_at") @db.Timestamptz(3)
+
+  @@map("outbox")
+}

@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/generated
+.local
+.git
+proof
+docs
+infra
+charts
+tests
+pacts
+*.md

@@ -1,0 +1,82 @@
+{
+  "realm": "saga",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      { "name": "orders:read" },
+      { "name": "orders:write" },
+      { "name": "payments:read" },
+      { "name": "payments:write" },
+      { "name": "ledger:read" },
+      { "name": "analytics:read" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "admin-ui",
+      "name": "Admin page (authorization code + PKCE)",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "*" }
+    },
+    {
+      "clientId": "orders-svc",
+      "name": "Orders service (client credentials to payments and ledger)",
+      "publicClient": false,
+      "secret": "__ORDERS_SVC_SECRET__",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "test-runner",
+      "name": "Drills and end-to-end tests",
+      "publicClient": false,
+      "secret": "__TEST_RUNNER_SECRET__",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "readonly-client",
+      "name": "Read-only integration (no payments:write)",
+      "publicClient": false,
+      "secret": "__READONLY_SECRET__",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "demo",
+      "enabled": true,
+      "email": "demo@example.test",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Operator",
+      "credentials": [{ "type": "password", "value": "__DEMO_PASSWORD__", "temporary": false }],
+      "realmRoles": ["orders:read", "orders:write", "payments:read", "ledger:read", "analytics:read"]
+    },
+    {
+      "username": "service-account-orders-svc",
+      "enabled": true,
+      "serviceAccountClientId": "orders-svc",
+      "realmRoles": ["payments:read", "ledger:read"]
+    },
+    {
+      "username": "service-account-test-runner",
+      "enabled": true,
+      "serviceAccountClientId": "test-runner",
+      "realmRoles": ["orders:read", "orders:write", "payments:read", "payments:write", "ledger:read", "analytics:read"]
+    },
+    {
+      "username": "service-account-readonly-client",
+      "enabled": true,
+      "serviceAccountClientId": "readonly-client",
+      "realmRoles": ["orders:read", "payments:read", "ledger:read"]
+    }
+  ]
+}

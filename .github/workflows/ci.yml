@@ -1,0 +1,77 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+env:
+  PRISMA_HIDE_UPDATE_MESSAGE: "1"
+  PACT_DO_NOT_TRACK: "true"
+  JUNIT_DIR: reports
+
+jobs:
+  test:
+    name: Lint, build, Jest unit, Pact contracts, Testcontainers
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint
+      - name: Jest unit
+        run: JEST_LAYER=unit pnpm test:unit
+      - name: Pact consumer (orders) -> pacts/*.json
+        run: JEST_LAYER=pact-consumer pnpm test:pact:consumer
+      - name: Pact provider verification (payments, ledger) - quality gate before any image is built
+        run: JEST_LAYER=pact-provider pnpm test:pact:provider
+      - name: Testcontainers (PostgreSQL, Kafka, LocalStack, Redis)
+        run: JEST_LAYER=integration pnpm test:int
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: jest-reports, path: "reports\npacts" }
+
+  image:
+    name: Docker image, Helm lint, Terraform validate, shell syntax
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ts-event-saga-backend/node:ci .
+      - uses: azure/setup-helm@v4
+      - run: helm lint charts/saga
+      - uses: hashicorp/setup-terraform@v3
+      - run: |
+          terraform fmt -check -recursive infra
+          terraform -chdir=infra init -backend=false -input=false >/dev/null
+          terraform -chdir=infra validate
+      - run: for f in scripts/*.sh; do bash -n "$f"; done
+
+  e2e:
+    name: Compose stack, Playwright (admin page + API), saga drills
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter @saga/e2e
+      - run: bash scripts/dev-up.sh
+      - run: cd tests/e2e && pnpm exec playwright install --with-deps chromium
+      - name: Playwright
+        run: |
+          set -a; . ./.env; set +a
+          cd tests/e2e && BASE_URL=http://localhost:$GATEWAY_PORT REPORT_DIR=../../reports pnpm exec playwright test
+      - name: Saga compensation drill
+        run: bash scripts/drill-compensation.sh
+      - if: failure()
+        run: docker compose logs --tail=80 orders payments ledger analytics-sink
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-reports, path: reports }

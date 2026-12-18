@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saga admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Payment saga admin</h1>
+    <div id="who"></div>
+    <button id="login" hidden>Log in with Keycloak</button>
+    <button id="logout" hidden class="ghost">Log out</button>
+  </header>
+
+  <main id="app" hidden>
+    <section class="actions">
+      <button id="place10">Place 10 orders</button>
+      <button id="placeDecline" class="warn">Place order with declining card (…0002)</button>
+      <button id="refresh" class="ghost">Refresh</button>
+      <span id="msg"></span>
+    </section>
+
+    <div class="grid">
+      <section id="orders-panel" class="card">
+        <h2>Orders <small id="counts"></small></h2>
+        <table id="orders">
+          <thead><tr><th>Order</th><th>Amount</th><th>Card</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="timeline-panel" class="card">
+        <h2>Saga timeline <small id="tl-order">select an order</small></h2>
+        <ol id="timeline"></ol>
+        <div id="hold"></div>
+        <table id="lines"><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody></tbody></table>
+      </section>
+
+      <section id="ledger-panel" class="card">
+        <h2>Ledger trial balance <small id="balanced"></small></h2>
+        <table id="ledger"><thead><tr><th>Account</th><th>Debits</th><th>Credits</th><th>Lines</th></tr></thead><tbody></tbody></table>
+      </section>
+
+      <section id="analytics-panel" class="card">
+        <h2>Saga step durations <small>ClickHouse</small></h2>
+        <table id="steps"><thead><tr><th>Step</th><th>Status</th><th>n</th><th>p50 ms</th><th>p95 ms</th><th>max ms</th></tr></thead><tbody></tbody></table>
+        <h3>Events recorded</h3>
+        <table id="events"><thead><tr><th>Source</th><th>Type</th><th>n</th></tr></thead><tbody></tbody></table>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

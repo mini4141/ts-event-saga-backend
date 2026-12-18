@@ -1,0 +1,15 @@
+node_modules/
+dist/
+generated/
+.local/
+.env
+*.log
+coverage/
+reports/
+test-results/
+playwright-report/
+infra/.terraform/
+infra/*.tfstate*
+infra/.terraform.lock.hcl.bak
+*.kubeconfig
+kubeconfig*
