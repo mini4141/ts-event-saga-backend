@@ -5,11 +5,12 @@
 Recorded 2026-12-18 before any build, on drive C:
 
 - Free space: **46.15 GB**
-- `docker system df`: images 3 (2.842 GB), containers 3, local volumes 10 (648.7 MB), build cache 0 B
+- `docker system df`: images 3 (2.842 GB: pgvector/pgvector:pg17, alpine/ollama:0.33.2, timescale/timescaledb), containers 3, local volumes 10 (648.7 MB), build cache 0 B
 - Containers present: `roblox-trend-analytics-postgres-1`, `casebook-embeddings`, `casebook-vector-db` (not this project's; never touched)
 - Networks present: `bridge`, `host`, `none`, `kind`, `casebook_default`, `roblox-trend-analytics_default`
 - Volumes present: 10 (not this project's)
 - kind clusters: none
+- Global caches at baseline: pnpm store 4.0 GB, `%LOCALAPPDATA%\ms-playwright` 5.8 GB, npm cache 2.2 GB, `~/.cache` 372 MB.
 - Caches: the pnpm store and Playwright browsers for this project live in the gitignored `.local/` folder, so the global pnpm store (`%LOCALAPPDATA%\pnpm\store`) does not grow.
 
 Cloud window: (start time written here when the first cloud resource is created)

@@ -2,5 +2,11 @@
   "name": "@saga/tools",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "dora": "tsx dora.ts" }
+  "scripts": {
+    "dora": "tsx dora.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16"
+  }
 }
