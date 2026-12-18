@@ -57,4 +57,10 @@ Phase 1 gate: `scripts/test-all.sh` green (proof/phase1-local/logs/test-all.txt)
 
 ## Phase 4: write-up
 
-- [ ] `docs/PORTFOLIO.md`
+- [x] `docs/PORTFOLIO.md`
+
+## Disk check (after cleanup)
+
+- Docker back to baseline: 3 images, 10 volumes, 0 B build cache; kind cluster deleted; repo build output removed.
+- `docker_data.vhdx` compacted 27.78 GB -> 7.25 GB (fstrim + diskpart).
+- Free space 45.49 GB vs baseline 46.15 GB: within 2 GB, PASS.
