@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 admin.e2e.ts:4:1 › log in through Keycloak, place orders and see them CONFIRMED (17.6s)
+  ok 2 api.e2e.ts:4:1 › a declined capture compensates: hold released, order CANCELLED (3.3s)
+  ok 3 api.e2e.ts:20:1 › payments rejects a token without payments:write with 403 (1.7s)
+
+  3 passed (24.7s)

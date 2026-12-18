@@ -36,7 +36,7 @@ token() { # client-id secret
 wait_http() { # url tries
   local i
   for ((i = 0; i < ${2:-90}; i++)); do
-    curl -fsS -o /dev/null "$1" 2>/dev/null && return 0
+    curl -fsS "$1" >/dev/null 2>&1 && return 0
     sleep 2
   done
   echo "timed out waiting for $1" >&2

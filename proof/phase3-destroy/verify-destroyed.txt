@@ -1,0 +1,17 @@
+verify-destroyed @ 2026-12-18T05:52:51Z (account redacted, region ap-southeast-2)
+OK    EKS cluster ts-event-saga-backend
+OK    RDS instance ts-event-saga-backend
+OK    SQS queues ts-event-saga-backend-*
+OK    SNS topics ts-event-saga-backend-*
+OK    ECR repositories ts-event-saga-backend/*
+OK    VPC tagged Project=ts-event-saga-backend
+OK    Classic load balancers tagged for the cluster
+OK    ELBv2 load balancers tagged for the cluster
+OK    EBS volumes tagged for the cluster
+OK    EC2 instances of the node group
+OK    NAT gateways in the project VPC
+OK    Secrets ts-event-saga-backend/*
+OK    CloudWatch log groups /aws/eks/ts-event-saga-backend
+--- tagging API (Project=ts-event-saga-backend)
+OK    tagging API lists nothing
+RESULT: nothing billable remains

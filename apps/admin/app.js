@@ -8,9 +8,44 @@ let selected = null;
 
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
+// SHA-256 for the PKCE challenge. crypto.subtle exists only in secure contexts (HTTPS or localhost); the cloud
+// showcase is plain HTTP on the load balancer, so a small pure-JS fallback is used there.
+function sha256(bytes) {
+  const K = [];
+  for (let n = 2, c = 0; c < 64; n++) {
+    if ([2, 3, 5, 7, 11, 13].every((p) => p === n || n % p) && Array.from({ length: Math.floor(Math.sqrt(n)) - 1 }, (_, i) => i + 2).every((p) => n % p)) {
+      K[c++] = (Math.cbrt(n) % 1) * 2 ** 32 | 0;
+    }
+  }
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const len = bytes.length, padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
+  padded.set(bytes); padded[len] = 0x80;
+  new DataView(padded.buffer).setUint32(padded.length - 4, len * 8);
+  const W = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < padded.length; o += 64) {
+    const dv = new DataView(padded.buffer, o, 64);
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3), s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      [h, g, f, e, d, c, b, a] = [g, f, e, (d + t1) | 0, c, b, a, (t1 + t2) | 0];
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => (H[i] = (H[i] + v) | 0));
+  }
+  const out = new Uint8Array(32);
+  H.forEach((v, i) => new DataView(out.buffer).setUint32(i * 4, v));
+  return out;
+}
+
 async function login() {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
-  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const data = new TextEncoder().encode(verifier);
+  const challenge = b64url(crypto.subtle ? await crypto.subtle.digest('SHA-256', data) : sha256(data));
   sessionStorage.setItem('pkce_verifier', verifier);
   const q = new URLSearchParams({ client_id: 'admin-ui', response_type: 'code', scope: 'openid', redirect_uri: REDIRECT, code_challenge: challenge, code_challenge_method: 'S256' });
   location.assign(`${OIDC}/auth?${q}`);

@@ -13,7 +13,7 @@ Recorded 2026-12-18 before any build, on drive C:
 - Global caches at baseline: pnpm store 4.0 GB, `%LOCALAPPDATA%\ms-playwright` 5.8 GB, npm cache 2.2 GB, `~/.cache` 372 MB.
 - Caches: the pnpm store and Playwright browsers for this project live in the gitignored `.local/` folder, so the global pnpm store (`%LOCALAPPDATA%\pnpm\store`) does not grow.
 
-Cloud window: (start time written here when the first cloud resource is created)
+Cloud window: started 2026-12-18T05:11:44Z (first terraform apply), destroyed and verified 2026-12-18T05:52:51Z (41 min)
 
 ## Requirement coverage (SPECS §2)
 
@@ -24,10 +24,10 @@ Cloud window: (start time written here when the first cloud resource is created)
 - [x] PostgreSQL schema, migrations, transactions, indexes
 - [x] Unit, integration and contract tests
 - [x] Git and CI/CD
-- [ ] Docker and Kubernetes deploy, debug, roll back
+- [x] Docker and Kubernetes deploy, debug, roll back
 - [x] OAuth2/OIDC, JWT, API gateway, roles
-- [ ] AWS (SQS/SNS, RDS, CloudWatch, EKS), Terraform
-- [ ] PostgreSQL, Redis, ClickHouse, Kubernetes for an AI-product style platform
+- [x] AWS (SQS/SNS, RDS, CloudWatch, EKS), Terraform
+- [x] PostgreSQL, Redis, ClickHouse, Kubernetes for an AI-product style platform
 - [x] Test automation frameworks and CI quality gates
 - [x] Contract testing and event-driven testability
 - [x] DORA-style delivery metrics
@@ -47,13 +47,13 @@ Phase 1 gate: `scripts/test-all.sh` green (proof/phase1-local/logs/test-all.txt)
 
 ## Phase 2: cloud (SPECS §10)
 
-- [ ] `screenshots/01-cloud-admin-orders.png`, `02-cloud-saga-analytics.png`
-- [ ] `logs/cloud-saga.txt`, `logs/cloudwatch-sample.txt`, `resources.txt`
+- [x] `screenshots/01-cloud-admin-orders.png`, `02-cloud-saga-analytics.png`
+- [x] `logs/cloud-saga.txt`, `logs/cloudwatch-sample.txt`, `resources.txt`
 
 ## Phase 3: destroy (SPECS §11)
 
-- [ ] `destroy.sh` uninstalls the releases, waits for the load balancer, empties ECR, `terraform destroy`
-- [ ] `verify-destroyed.sh`: no EKS cluster, RDS instance, SQS queue, SNS topic, ECR repo, load balancer or EBS volume for the project
+- [x] `destroy.sh` uninstalls the releases, waits for the load balancer, empties ECR, `terraform destroy`
+- [x] `verify-destroyed.sh`: no EKS cluster, RDS instance, SQS queue, SNS topic, ECR repo, load balancer or EBS volume for the project
 
 ## Phase 4: write-up
 

@@ -31,10 +31,20 @@ Every artifact on one line with what it proves. All of it is produced by scripts
 - `phase1-local/screenshots/04-keycloak-login.png`: Keycloak login page of the `saga` realm (authorization code + PKCE).
 - `phase1-local/screenshots/05-ci.png`: the GitHub Actions run on main: test, image and e2e jobs green.
 
-## Phase 2: cloud (AWS EKS)
+## Phase 2: cloud (AWS EKS, ap-southeast-2)
 
-(filled after the cloud run)
+- `phase2-cloud/resources.txt`: Terraform state list and describe output: EKS 1.35 (2 x t3.medium), RDS PostgreSQL 16 db.t4g.micro (private, single AZ), six SQS queues, the SNS topic with its two SQS subscriptions, ECR image, Secrets Manager secret, IRSA annotations, the ingress load balancer, every pod.
+- `phase2-cloud/logs/cloud-saga.txt`: on EKS with real SQS/SNS and RDS: 10 orders CONFIRMED, then a declined capture compensated (hold RELEASED, order CANCELLED), the timeline read back from ClickHouse, ledger balanced.
+- `phase2-cloud/logs/cloud-authz-check.txt`: the same 401/403/200 checks through the NGINX ingress on the load balancer.
+- `phase2-cloud/logs/cloud-e2e.txt`, `phase2-cloud/tests/`: Playwright against the cloud ingress: Keycloak login on the admin page, API decline path, 403 without `payments:write` (3 passed).
+- `phase2-cloud/logs/cloudwatch-sample.txt`: CloudWatch Logs from Fluent Bit (IRSA): one stream per pod and the orders service's `saga.transition` events.
+- `phase2-cloud/logs/orders-pod.txt`: the orders pod's own log (migrations from the Secrets Manager URL, relay, saga transitions).
+- `phase2-cloud/screenshots/01-cloud-admin-orders.png`: the admin page served by EKS after the Keycloak login: orders, a compensated order's timeline, ledger balanced.
+- `phase2-cloud/screenshots/02-cloud-saga-analytics.png`: saga step p50/p95 from ClickHouse on EKS; `PaymentDeclined` arrived both via Kafka and via SNS -> SQS.
+
+The first cloud Playwright run failed: the admin page's PKCE hash used `crypto.subtle`, which browsers only provide on HTTPS or localhost, and the showcase runs on plain HTTP. A pure-JS SHA-256 fallback fixed it and the rerun is the one kept. Fluent Bit first got AccessDenied because Git Bash rewrote the log group name passed to Helm; fixed in `deploy.sh`.
 
 ## Phase 3: destroy
 
-(filled after the destroy)
+- `phase3-destroy/destroy.txt`: `scripts/destroy.sh`: Helm releases uninstalled (the ingress load balancer goes first), ECR emptied, `terraform destroy` (39 resources), second pass 0.
+- `phase3-destroy/verify-destroyed.txt`: `scripts/verify-destroyed.sh` exit 0: no EKS cluster, RDS instance, SQS queue, SNS topic, ECR repository, VPC, load balancer, EBS volume, EC2 instance, NAT gateway, secret or log group left; the tagging API lists nothing.

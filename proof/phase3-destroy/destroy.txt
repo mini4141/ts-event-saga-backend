@@ -1,0 +1,14 @@
+== 1. helm uninstall (the ingress Service owns the ELB: it must go before the VPC)
+release "saga" uninstalled
+release "fluent-bit" uninstalled
+service "ingress-nginx-controller" deleted from ingress-nginx namespace
+release "ingress-nginx" uninstalled
+== 2. empty ECR (force_delete also covers it)
+== 3. terraform destroy
+aws_iam_role.cluster: Destruction complete after 1s
+aws_vpc.main: Destruction complete after 1s
+
+Destroy complete! Resources: 39 destroyed.
+
+Destroy complete! Resources: 0 destroyed.
+destroy finished; run scripts/verify-destroyed.sh

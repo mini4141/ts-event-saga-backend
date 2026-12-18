@@ -1,0 +1,12 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="24.684585">
+<testsuite name="admin.e2e.ts" timestamp="2026-12-18T05:32:53.008Z" hostname="" tests="1" failures="0" skipped="0" time="17.595" errors="0">
+<testcase name="log in through Keycloak, place orders and see them CONFIRMED" classname="admin.e2e.ts" time="17.595">
+</testcase>
+</testsuite>
+<testsuite name="api.e2e.ts" timestamp="2026-12-18T05:32:53.008Z" hostname="" tests="2" failures="0" skipped="0" time="4.939" errors="0">
+<testcase name="a declined capture compensates: hold released, order CANCELLED" classname="api.e2e.ts" time="3.273">
+</testcase>
+<testcase name="payments rejects a token without payments:write with 403" classname="api.e2e.ts" time="1.666">
+</testcase>
+</testsuite>
+</testsuites>

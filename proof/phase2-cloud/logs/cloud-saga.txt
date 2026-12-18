@@ -1,0 +1,42 @@
+== saga happy path @ 2026-12-18T05:28:28Z
+e85291b7-2e60-4609-b0ff-b226406e2de4   8826 EUR  CONFIRMED  RESERVE_FUNDS=418ms CAPTURE_FUNDS=453ms CONFIRM_ORDER=0ms
+c42181a5-6e5f-4e97-8417-0cae48436746   7415 EUR  CONFIRMED  RESERVE_FUNDS=277ms CAPTURE_FUNDS=414ms CONFIRM_ORDER=0ms
+fdf9d494-3fd7-4314-adf6-b4e7deeff83a   7285 EUR  CONFIRMED  RESERVE_FUNDS=394ms CAPTURE_FUNDS=429ms CONFIRM_ORDER=0ms
+dd01df9a-5912-4147-8e5c-5d334ad8a762   2759 EUR  CONFIRMED  RESERVE_FUNDS=477ms CAPTURE_FUNDS=462ms CONFIRM_ORDER=0ms
+49c0f180-ba78-4882-8ff7-f37f110840b5   6254 EUR  CONFIRMED  RESERVE_FUNDS=371ms CAPTURE_FUNDS=421ms CONFIRM_ORDER=0ms
+c06e50ce-1656-4fd4-9212-e2028b03d6ff   5003 EUR  CONFIRMED  RESERVE_FUNDS=422ms CAPTURE_FUNDS=423ms CONFIRM_ORDER=0ms
+4533cdb2-add1-435d-a712-dc8f7f80b578   7055 EUR  CONFIRMED  RESERVE_FUNDS=486ms CAPTURE_FUNDS=466ms CONFIRM_ORDER=0ms
+26248832-16dd-4c0e-b803-ddd1539e8bb6   5098 EUR  CONFIRMED  RESERVE_FUNDS=331ms CAPTURE_FUNDS=426ms CONFIRM_ORDER=0ms
+e879fd09-f1bd-48fd-ad6d-46d25da7c858   2935 EUR  CONFIRMED  RESERVE_FUNDS=375ms CAPTURE_FUNDS=230ms CONFIRM_ORDER=0ms
+94c26e65-a2c8-4128-8f6e-3156df4732a9   8873 EUR  CONFIRMED  RESERVE_FUNDS=208ms CAPTURE_FUNDS=224ms CONFIRM_ORDER=0ms
+
+ledger: debits 252780 credits 252780 balanced=true lines=80
+PASS: 10 of 10 orders CONFIRMED
+
+== saga compensation drill @ 2026-12-18T05:28:54Z against http://<gateway>
+placed order eaa1a6f9-cb2c-4374-99a9-1545c185b6f6 with card ...0002 (authorises, then the capture is declined)
+final order status: CANCELLED
+
+-- saga timeline (orders service)
+RESERVE_FUNDS  DONE      282 ms
+CAPTURE_FUNDS  FAILED    335 ms
+RELEASE_HOLD   DONE      385 ms
+CANCEL_ORDER   DONE        0 ms
+
+hold: RELEASED 4970 EUR on card ...0002
+ledger lines for the order:
+  customer:service-account-test-runner     debit   4970  credit      0
+  holds                                    debit      0  credit   4970
+  holds                                    debit   4970  credit      0
+  customer:service-account-test-runner     debit      0  credit   4970
+  net 0 (the reservation and its release cancel out)
+
+-- saga steps as recorded in ClickHouse (analytics sink)
+RESERVE_FUNDS  DONE      282 ms  2026-12-18 05:28:56.491
+CAPTURE_FUNDS  FAILED    335 ms  2026-12-18 05:28:56.827
+CANCEL_ORDER   DONE        0 ms  2026-12-18 05:28:57.211
+RELEASE_HOLD   DONE      385 ms  2026-12-18 05:28:57.211
+
+-- ledger trial balance
+debits 262720 credits 262720 balanced=true lines=84
+PASS: declined capture compensated (hold released, order cancelled)

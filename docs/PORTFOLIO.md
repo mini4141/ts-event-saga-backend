@@ -111,12 +111,20 @@ PASS: no event lost, none duplicated, ledger balanced
   counts ledger lines per event, so a lost or duplicated message would show up as a number, not a log line.
 - **One issuer, many hosts.** Browser tokens come through the gateway host and service tokens from the in-cluster
   Keycloak host, so the guard validates the signature through JWKS and the realm by path, not the full issuer URL.
+- **Plain HTTP in the cloud.** The admin page's PKCE hash used `crypto.subtle`, which browsers only expose on HTTPS
+  or localhost; on the load balancer's plain HTTP the login button silently did nothing. A small SHA-256 fallback
+  keeps the S256 challenge without a certificate.
 - **Local AWS stand-ins.** LocalStack returns queue URLs with its own host; it has to advertise the address other
   containers can reach. Newer LocalStack images need an account, so the last community image is pinned.
 
 ## Cloud cost
 
-(filled after the cloud run)
+The AWS stack lived for about 45 minutes (first `terraform apply` to the end of `terraform destroy`): EKS control
+plane, two t3.medium nodes, RDS db.t4g.micro, one classic load balancer, plus pennies of SQS, SNS, ECR, Secrets
+Manager and CloudWatch Logs. Roughly **USD 0.40** at ap-southeast-2 on-demand prices. No NAT gateway, no
+multi-AZ database, no domain. `scripts/verify-destroyed.sh` confirms nothing billable is left.
+
+![The admin page on EKS](../proof/phase2-cloud/screenshots/01-cloud-admin-orders.png)
 
 ## Reproduce
 

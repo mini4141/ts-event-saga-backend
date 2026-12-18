@@ -1,0 +1,154 @@
+# Deployed resources (2026-12-18T05:39:47Z), from Terraform state and describe calls
+
+## terraform state list
+data.aws_availability_zones.available
+data.aws_caller_identity.current
+data.aws_iam_policy_document.eks_assume
+data.aws_iam_policy_document.irsa["app"]
+data.aws_iam_policy_document.irsa["fluent-bit"]
+data.aws_iam_policy_document.node_assume
+aws_cloudwatch_log_group.containers
+aws_db_instance.main
+aws_db_subnet_group.main
+aws_ecr_repository.node
+aws_eks_cluster.main
+aws_eks_node_group.main
+aws_iam_openid_connect_provider.eks
+aws_iam_role.app
+aws_iam_role.cluster
+aws_iam_role.fluent_bit
+aws_iam_role.node
+aws_iam_role_policy.app
+aws_iam_role_policy.fluent_bit
+aws_iam_role_policy_attachment.cluster
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"]
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"]
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"]
+aws_internet_gateway.main
+aws_route_table.public
+aws_route_table_association.public[0]
+aws_route_table_association.public[1]
+aws_secretsmanager_secret.database_url
+aws_secretsmanager_secret_version.database_url
+aws_security_group.db
+aws_sns_topic.payment_events
+aws_sns_topic_subscription.fanout["analytics-payment-events"]
+aws_sns_topic_subscription.fanout["orders-payment-events"]
+aws_sqs_queue.q["analytics-payment-events"]
+aws_sqs_queue.q["capture-funds"]
+aws_sqs_queue.q["orders-payment-events"]
+aws_sqs_queue.q["payment-replies"]
+aws_sqs_queue.q["release-hold"]
+aws_sqs_queue.q["reserve-funds"]
+aws_sqs_queue_policy.fanout["analytics-payment-events"]
+aws_sqs_queue_policy.fanout["orders-payment-events"]
+aws_subnet.public[0]
+aws_subnet.public[1]
+aws_vpc.main
+random_password.db
+
+## EKS
+------------------------------------------------------------
+|                      DescribeCluster                     |
++------------------------+-----------+---------+-----------+
+|          name          | platform  | status  |  version  |
++------------------------+-----------+---------+-----------+
+|  ts-event-saga-backend |  eks.29   |  ACTIVE |  1.35     |
++------------------------+-----------+---------+-----------+
+-----------------------
+|  DescribeNodegroup  |
++----------+----------+
+|  desired | status   |
++----------+----------+
+|  2       |  ACTIVE  |
++----------+----------+
+||   instanceTypes   ||
+|+-------------------+|
+||  t3.medium        ||
+|+-------------------+|
+
+## RDS
+---------------------------------------------------------------------------
+|                           DescribeDBInstances                           |
++--------------+-----------+----------+---------+-------------+-----------+
+|     class    |  engine   | multiAZ  | public  |   status    |  version  |
++--------------+-----------+----------+---------+-------------+-----------+
+|  db.t4g.micro|  postgres |  False   |  False  |  available  |  16.13    |
++--------------+-----------+----------+---------+-------------+-----------+
+
+## SQS (messages counters after the drills)
+ts-event-saga-backend-analytics-payment-events               0 0
+ts-event-saga-backend-capture-funds                          0 0
+ts-event-saga-backend-orders-payment-events                  0 0
+ts-event-saga-backend-payment-replies                        0 0
+ts-event-saga-backend-release-hold                           0 0
+ts-event-saga-backend-reserve-funds                          0 0
+
+## SNS
+--------------------------------------------------------------------------------------------------------
+|                                       ListSubscriptionsByTopic                                       |
++------------------------------------------------------------------------------------------+-----------+
+|                                         endpoint                                         | protocol  |
++------------------------------------------------------------------------------------------+-----------+
+|  arn:aws:sqs:ap-southeast-2:<account>:ts-event-saga-backend-orders-payment-events     |  sqs      |
+|  arn:aws:sqs:ap-southeast-2:<account>:ts-event-saga-backend-analytics-payment-events  |  sqs      |
++------------------------------------------------------------------------------------------+-----------+
+
+## ECR
+------------------------
+|    DescribeImages    |
++------------+---------+
+|   sizeMB   |  tags   |
++------------+---------+
+|  202339063 |  None   |
+|  1575      |  None   |
+|  202339063 |  cloud  |
++------------+---------+
+
+## Secrets Manager
+---------------------------------------------------------------------
+|                          DescribeSecret                           |
++----------------------------+--------------------------------------+
+|        lastAccessed        |                name                  |
++----------------------------+--------------------------------------+
+|  2026-12-18T07:00:00+07:00 |  ts-event-saga-backend/database-url  |
++----------------------------+--------------------------------------+
+
+## IAM roles for service accounts
+{"eks.amazonaws.com/role-arn":"arn:aws:iam::<account>:role/ts-event-saga-backend-app","meta.helm.sh/release-name":"saga","meta.helm.sh/release-namespace":"default"}
+{"eks.amazonaws.com/role-arn":"arn:aws:iam::<account>:role/ts-event-saga-backend-fluent-bit","meta.helm.sh/release-name":"fluent-bit","meta.helm.sh/release-namespace":"amazon-cloudwatch"}
+
+## Load balancer
+----------------------------------------------------------------------------------------------
+|                                    DescribeLoadBalancers                                   |
++-----------+--------------------------------------------------------------------------------+
+|  dns      |  <ingress>   |
+|  instances|  2                                                                             |
++-----------+--------------------------------------------------------------------------------+
+
+## Kubernetes
+NAME STATUS VERSION INTERNAL-IP
+ip-10-40-0-240.ap-southeast-2.compute.internal Ready v1.35.11-eks-ea69a9e <ip>
+ip-10-40-1-123.ap-southeast-2.compute.internal Ready v1.35.11-eks-ea69a9e <ip>
+NAMESPACE          NAME                                       READY  STATUS   NODE
+amazon-cloudwatch  fluent-bit-aws-for-fluent-bit-9w4c2        1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+amazon-cloudwatch  fluent-bit-aws-for-fluent-bit-scmn7        1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+default            admin-6489f79575-xgbgn                     1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+default            analytics-sink-7c4656749f-9n6r6            1/1    Running  13m
+default            card-mock-6b6456c858-wvnm8                 1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+default            clickhouse-d94c498d-7phvc                  1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+default            kafka-dbb78c6f6-lrznt                      1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+default            keycloak-549cc4887f-zp629                  1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+default            ledger-775f8b46dc-vr9dq                    1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+default            orders-c46f45dbf-bbc6r                     1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+default            payments-854c955bbb-mvxnv                  1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+default            redis-9bc485f46-rs8c8                      1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+ingress-nginx      ingress-nginx-controller-5f66756497-4hzqm  1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+kube-system        aws-node-8bsq6                             2/2    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+kube-system        aws-node-jdqkg                             2/2    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+kube-system        coredns-6b99f66f8d-48p6q                   1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+kube-system        coredns-6b99f66f8d-4fxcs                   1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+kube-system        kube-proxy-8wdwz                           1/1    Running  ip-10-40-1-123.ap-southeast-2.compute.internal
+kube-system        kube-proxy-wn6lg                           1/1    Running  ip-10-40-0-240.ap-southeast-2.compute.internal
+NAME   CLASS   HOSTS   ADDRESS                                                                       PORTS   AGE
+saga   nginx   *       <ingress>   80      13m

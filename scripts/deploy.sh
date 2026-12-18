@@ -50,7 +50,8 @@ export BASE_URL="http://$LB"
 echo "$BASE_URL" >"$LOCAL/cloud-base-url"
 
 echo "== 4. Fluent Bit -> CloudWatch Logs (IRSA)"
-helm upgrade --install fluent-bit eks/aws-for-fluent-bit --version 0.2.1 -n amazon-cloudwatch --create-namespace \
+# MSYS_NO_PATHCONV: Git Bash would turn the log group name (/aws/...) into a Windows path
+MSYS_NO_PATHCONV=1 helm upgrade --install fluent-bit eks/aws-for-fluent-bit --version 0.2.1 -n amazon-cloudwatch --create-namespace \
   --set serviceAccount.name=fluent-bit --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"="$($TF output -raw fluent_bit_role_arn)" \
   --set cloudWatchLogs.enabled=true --set cloudWatchLogs.region=ap-southeast-2 --set cloudWatchLogs.autoCreateGroup=false \
   --set cloudWatchLogs.logGroupName="$($TF output -raw log_group)" --set cloudWatchLogs.logStreamPrefix=pod- \

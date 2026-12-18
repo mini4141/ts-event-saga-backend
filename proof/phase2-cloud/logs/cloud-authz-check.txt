@@ -1,0 +1,15 @@
+== authorization check @ 2026-12-18T05:29:04Z (Keycloak client-credentials tokens, JWT validated in every service)
+test-runner token:     azp=test-runner iss=<host>/auth/realms/saga roles=orders:read,payments:write,orders:write,analytics:read,ledger:read,payments:read
+readonly-client token: azp=readonly-client iss=<host>/auth/realms/saga roles=orders:read,ledger:read,payments:read
+orders-svc token:      azp=orders-svc iss=<host>/auth/realms/saga roles=ledger:read,payments:read
+
+GET  /api/orders/<id>                          no token                401
+GET  /api/orders/<id>                          garbage token           401
+GET  /api/payments/holds/<id>                  orders-svc (payments:read) 200
+POST /api/orders                               orders-svc (no orders:write) 403
+POST /api/payments/holds/<id>/release          readonly-client (no payments:write) 403
+POST /api/payments/holds/<id>/release          test-runner (payments:write) 200
+GET  /api/ledger/balance                       readonly-client (ledger:read) 200
+GET  /api/internal (gateway forwards only known /api/* prefixes)       404
+
+403 body: {"message":"missing role(s): payments:write","error":"Forbidden","statusCode":403}
