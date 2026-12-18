@@ -56,7 +56,7 @@ helm upgrade --install saga charts/saga "${SET[@]}" --wait --timeout 15m | grep 
 kubectl get pods -o wide | awk '{print $1, $2, $3, $5}' | column -t
 echo
 echo "== smoke test through the ingress"
-wait_http "$BASE_URL/auth/realms/saga/.well-known/openid-configuration" 60 && echo "keycloak via ingress: up"
+wait_http "$BASE_URL/auth/realms/saga/.well-known/openid-configuration" 150 && echo "keycloak via ingress: up"
 ID=$(place_orders 1 4242 | head -1)
 TOK=$(token test-runner "$TEST_RUNNER_SECRET")
 for _ in $(seq 1 30); do

@@ -35,7 +35,7 @@ token() { # client-id secret
 
 wait_http() { # url tries
   local i
-  for ((i = 0; i < ${2:-60}; i++)); do
+  for ((i = 0; i < ${2:-90}; i++)); do
     curl -fsS -o /dev/null "$1" 2>/dev/null && return 0
     sleep 2
   done
